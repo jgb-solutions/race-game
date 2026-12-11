@@ -17,6 +17,36 @@ on:
 # counts against the job's limit. So each job's limit is a 60-minute safety net, and the real limits sit
 # on the steps that can hang: build 5, browser tests 12, image 15, Worker deploy 5.
 jobs:
+  changes:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      e2e: ${{ steps.e2e_paths.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+      # Pull requests run the browser tests only when something they can observe changed: every file
+      # except unit tests, Markdown, docs/, branding/ and .claude/ (the e2e folder, Playwright and build
+      # config, package.json, bun.lock and this workflow all count). Pushes to main and manual runs always run
+      # them. A failed filter runs them too (continue-on-error, and an empty output is not 'false').
+      - uses: dorny/paths-filter@v3
+        id: e2e_paths
+        continue-on-error: true
+        with:
+          predicate-quantifier: every
+          filters: |
+            e2e:
+              - '**'
+              - '!**/*.md'
+              - '!**/*.test.ts'
+              - '!**/*.test.tsx'
+              - '!docs/**'
+              - '!branding/**'
+              - '!.claude/**'
+
   check:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
@@ -43,7 +73,8 @@ jobs:
         timeout-minutes: 5
 
   e2e:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: changes
+    if: github.event_name != 'pull_request' || (github.event.pull_request.draft == false && needs.changes.outputs.e2e != 'false')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
