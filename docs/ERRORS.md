@@ -14,18 +14,18 @@ In Bugsink: **Projects → New project** (one per app), then copy its DSN (`http
 
 **TanStack-on-Bun** (Docker, Dokploy's Environment tab): if the tracker sits on a private network next to the app, point the server at its private address; otherwise use the public DSN.
 
-| Setting | Value |
-| --- | --- |
-| `VITE_SENTRY_DSN` (build time, CI variable) | the DSN as Bugsink shows it |
-| `SENTRY_DSN` | the same DSN, or one with the host swapped for the tracker's private address: `https://<key>@<private-host>:<port>/<id>` |
+| Setting                                     | Value                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `VITE_SENTRY_DSN` (build time, CI variable) | the DSN as Bugsink shows it                                                                                              |
+| `SENTRY_DSN`                                | the same DSN, or one with the host swapped for the tracker's private address: `https://<key>@<private-host>:<port>/<id>` |
 
 **TanStack-on-Cloudflare** (Worker secrets): Workers can't reach a private network, so they use the tracker's public address. Open only the envelope path (`/api/*/envelope`) there, and require a Cloudflare Access service token for it.
 
-| Setting | Value |
-| --- | --- |
-| `VITE_SENTRY_DSN` (build time) | the DSN as Bugsink shows it |
-| `SENTRY_DSN` | the same DSN (`bunx cf workers secrets update SENTRY_DSN --worker <name>`: it asks for the value and masks it; or the dashboard) |
-| `ERRORS_ACCESS_CLIENT_ID`, `ERRORS_ACCESS_CLIENT_SECRET` | the service token (the same command, or the dashboard) |
+| Setting                                                  | Value                                                                                                                            |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SENTRY_DSN` (build time)                           | the DSN as Bugsink shows it                                                                                                      |
+| `SENTRY_DSN`                                             | the same DSN (`bunx cf workers secrets update SENTRY_DSN --worker <name>`: it asks for the value and masks it; or the dashboard) |
+| `ERRORS_ACCESS_CLIENT_ID`, `ERRORS_ACCESS_CLIENT_SECRET` | the service token (the same command, or the dashboard)                                                                           |
 
 ## Check it works
 

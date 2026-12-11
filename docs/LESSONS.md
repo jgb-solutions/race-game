@@ -60,7 +60,6 @@ What we learned building and running production sites and apps on this starter (
   - a not-found and an error boundary per layout;
   - and anything that must not stop (an audio or video player) mounted in the root layout.
 
-
 - **`defaultPreload: 'intent'`** in `createRouter`: pointing at or touching a link loads the next page's code and data, so navigation feels instant.
 - **Links with search params match partially.** A link to `/` with `search={{}}` counts as active on `/?chart=jp`, so it gets `aria-current="page"` everywhere. For a "no parameter" link, pass the key explicitly as `undefined` and set `activeOptions: { explicitUndefined: true }`; keep that in one helper used by every such link.
 - **Scroll restoration also restores sideways scroll** (carousels, strips): reset it on mount if the element must start at the beginning.

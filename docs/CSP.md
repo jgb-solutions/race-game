@@ -29,7 +29,7 @@ are only for browsers too old for CSP level 3. There is no `'unsafe-eval'`.
 script on the page carries the response's nonce and that the nonce changes per response.
 
 **Cached pages:** a page the edge stores keeps the nonce it was rendered with, for every visitor,
-until it is refreshed. The nonce then only stops markup injected into *other* responses (reflected
+until it is refreshed. The nonce then only stops markup injected into _other_ responses (reflected
 input, a later render), which is what it is for; never put a visitor's own input into a cached page.
 
 ## Adopting it in an existing app (one small PR)
