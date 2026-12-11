@@ -1,4 +1,3 @@
-import { useRouter } from '@tanstack/react-router'
 import { getGlobalStartContext } from '@tanstack/react-start'
 
 /**
@@ -15,9 +14,4 @@ export function requestNonce(): string | undefined {
     // Outside a request (the Bun server builds a route table at start-up): nothing renders there.
   }
   return undefined
-}
-
-/** The nonce for a `<script>` a component renders itself (`<script nonce={useNonce()} …>`). */
-export function useNonce(): string | undefined {
-  return useRouter().options.ssr?.nonce
 }

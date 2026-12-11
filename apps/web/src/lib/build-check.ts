@@ -25,8 +25,9 @@ export async function reloadIfNewBuild(entry = ENTRY): Promise<boolean> {
     (r) => (r.ok ? r.text() : ''),
     () => '', // Offline: a reload wouldn't help.
   )
-  // Not a page of ours (an error page in front of the server): no answer.
-  if (!/<script[^>]+src="\/assets\//.test(home) || home.includes(`"${entry}"`)) return false
+  // Not a page of ours (an error page in front of the server): no answer. The prerendered home page
+  // adds its entry from an inline loader (scripts/finish-static.ts), so both forms name a build.
+  if (!/<script[^>]+src="\/assets\/|setAttribute\("src","\/assets\//.test(home) || home.includes(`"${entry}"`)) return false
   loadNewBuild()
   return true
 }

@@ -23,9 +23,10 @@ test('pages carry the security headers', async ({ request }) => {
   expect(res.headers()['x-frame-options']).toBe('DENY')
 })
 
+// Pages the Worker renders (rooms, 404s); the prerendered pages use hashes instead (static.spec.ts).
 test('every script carries the response nonce', async ({ request }) => {
   const nonceOf = async () => {
-    const res = await request.get('/')
+    const res = await request.get('/no-such-page')
     const csp = res.headers()['content-security-policy'] ?? ''
     const nonce = /'nonce-([^']+)'/.exec(csp)?.[1]
     expect(csp).toContain("'strict-dynamic'")

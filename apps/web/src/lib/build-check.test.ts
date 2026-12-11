@@ -1,7 +1,15 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { scriptLoader } from '../../scripts/finish-static'
 import { reloadIfNewBuild } from './build-check'
 
 const html = (entry: string) => `<!DOCTYPE html><html><head></head><body><script type="module" src="${entry}" async></script></body></html>`
+/** The prerendered home page, served as a file: its entry comes from an inline loader. */
+const prerendered = (entry: string) =>
+  `<!DOCTYPE html><html><head></head><body><script>${scriptLoader([
+    ['type', 'module'],
+    ['async', ''],
+    ['src', entry],
+  ])}</script></body></html>`
 
 let reload = mock(() => {})
 let storage = new Map<string, string>()
@@ -28,6 +36,14 @@ describe('an error page after a deploy', () => {
     expect(await reloadIfNewBuild('/assets/index-OLD.js')).toBe(true)
     expect(reload).toHaveBeenCalledTimes(1)
     expect(await reloadIfNewBuild('/assets/index-OLD.js')).toBe(false)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  test('a prerendered home page names its build too', async () => {
+    serverSends(prerendered('/assets/index-OLD.js'))
+    expect(await reloadIfNewBuild('/assets/index-OLD.js')).toBe(false)
+    serverSends(prerendered('/assets/index-NEW.js'))
+    expect(await reloadIfNewBuild('/assets/index-OLD.js')).toBe(true)
     expect(reload).toHaveBeenCalledTimes(1)
   })
 

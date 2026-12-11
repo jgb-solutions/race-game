@@ -52,6 +52,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             {NAV.length > 1 && <DesktopNav />}
             <ThemePicker />
+            {/* Account island: empty while there are no accounts. The page HTML is prerendered and the
+                same for everyone, so sign-in state will be filled in here on the client, never on the server. */}
+            <div data-slot="account" className="contents" />
           </div>
         </div>
         {NAV.length > 1 && <PhoneNav />}

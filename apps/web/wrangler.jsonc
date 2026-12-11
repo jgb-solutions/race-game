@@ -8,6 +8,10 @@
   "observability": { "enabled": true, "traces": { "enabled": true } },
   // This version's id, for /api/health's detail (src/server/health/platform.ts).
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Prerendered pages, icons and Vite's files are served as static assets with no Worker run (cache
+  // rules and CSP hashes: scripts/finish-static.ts). Paths with no file fall through to the Worker;
+  // these always go to it first, even if a file of the same name ever appears.
+  "assets": { "run_worker_first": ["/api/*", "/room/*", "/_serverFn/*"] },
   // The site's own hostname: a Worker custom domain (it makes its own DNS record on deploy).
   "routes": [{ "pattern": "race.jgb.solutions", "custom_domain": true }],
   "d1_databases": [

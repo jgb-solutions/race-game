@@ -13,8 +13,8 @@ test('a failed page keeps the header and footer, and "Try again" loads it', asyn
     document.querySelector('footer')?.setAttribute('data-shell-mark', 'kept')
   })
 
-  // The practice page's loader calls a server function: make it fail, as a lost connection would.
-  await page.route('**/_serverFn/**', (route) => route.abort('failed'))
+  // Opened from a link, the practice page's loader downloads its passage file: make it fail, as a lost connection would.
+  await page.route('**/assets/texts/**', (route) => route.abort('failed'))
   await page.getByRole('banner').getByRole('link', { name: 'Practice' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeVisible()
@@ -23,7 +23,7 @@ test('a failed page keeps the header and footer, and "Try again" loads it', asyn
   await expect(page).toHaveTitle(`Something went wrong · ${SITE.name}`)
   await expect(page.getByRole('link', { name: 'Back home' })).toBeVisible()
 
-  await page.unroute('**/_serverFn/**')
+  await page.unroute('**/assets/texts/**')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Practice race' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Something went wrong' })).toHaveCount(0)

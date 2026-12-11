@@ -48,6 +48,8 @@ function watchErrors(page: Page) {
 test('a translated practice race keeps working', async ({ page }) => {
   const errors = watchErrors(page)
   await open(page, '/practice')
+  // The prerendered page swaps in its random passage first (the input waits for it).
+  await expect(page.getByLabel('Type the passage here')).toBeEnabled()
   await translate(page)
 
   // The lights, the typing box and the error message all swap elements beside text.

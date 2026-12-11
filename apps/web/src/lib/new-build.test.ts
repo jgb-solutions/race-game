@@ -55,6 +55,14 @@ describe('a failed import', () => {
     expect(storage.has('app:loaded-new-build')).toBe(true)
   })
 
+  test('an import cut short by leaving the page: no reload, no marker', async () => {
+    window.dispatchEvent(new Event('beforeunload'))
+    await blocked().catch(() => undefined)
+    await nextTask()
+    expect(reload).not.toHaveBeenCalled()
+    expect(storage.size).toBe(0)
+  })
+
   test('both at once: one reload, for the page code', async () => {
     await Promise.all([loadOptional(blocked), blocked()])
     await nextTask()
