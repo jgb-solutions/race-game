@@ -19,14 +19,22 @@ are only for browsers too old for CSP level 3. There is no `'unsafe-eval'`.
    TanStack Start (`handler.fetch(request, { context: { nonce } })`) and to `securityHeaders(EXTRA_CSP, { nonce })`.
 2. `src/router.tsx` sets `ssr: { nonce: requestNonce() }`, so `<HeadContent />`, `<Scripts />` and
    the streamed hydration scripts all carry it.
-3. A `<script>` a component renders itself takes `nonce={useNonce()}` (`src/lib/csp-nonce.ts`), as
-   `VisitorMetrics` does.
+3. No component renders a `<script>` itself: one would carry no valid nonce on the prerendered
+   pages. Add it from an effect instead, as `VisitorMetrics` does with Cloudflare's beacon.
 4. Scripts our code adds later (AdSense, an embed's loader) need nothing: `'strict-dynamic'` trusts
    them because a nonced script created them. Their **other** requests still need their hosts in
    `connect-src`, `img-src` and `frame-src`.
 
-`e2e/fixtures.ts` fails any test that hits a CSP violation, and `e2e/home.spec.ts` checks that every
-script on the page carries the response's nonce and that the nonce changes per response.
+`e2e/fixtures.ts` fails any test that hits a CSP violation, and `e2e/site.spec.ts` checks that every
+script on a Worker-rendered page carries the response's nonce and that the nonce changes per response.
+
+**Prerendered pages (home, practice and privacy in every language):** they are files served
+without the Worker, so they can't have a per-response nonce. `scripts/finish-static.ts` strips the
+build's nonce, turns each `<script src>` into a small inline loader (web.dev's hash recipe), and
+writes `dist/client/_headers` with a CSP per page that lists its inline scripts' `'sha256-…'`
+hashes plus `'strict-dynamic'`. The build fails if a nonce or an external script is left, or if
+`_headers` passes Cloudflare's limits. `e2e/static.spec.ts` checks the headers and that each page
+hydrates with no violation.
 
 **Cached pages:** a page the edge stores keeps the nonce it was rendered with, for every visitor,
 until it is refreshed. The nonce then only stops markup injected into _other_ responses (reflected

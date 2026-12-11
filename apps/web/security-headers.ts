@@ -43,21 +43,53 @@ export function nonceScriptSrc(nonce: string): string[] {
   return [`'nonce-${nonce}'`, "'strict-dynamic'", "'self'", 'https:', "'unsafe-inline'"]
 }
 
+/**
+ * script-src for a prerendered page (scripts/finish-static.ts), which has no response to put a nonce
+ * on: the page's own inline scripts are allowed by their sha256 hashes, and 'strict-dynamic' lets them
+ * load the rest, exactly like the nonce policy.
+ */
+export function hashScriptSrc(hashes: string[]): string[] {
+  return [...hashes.map((hash) => `'sha256-${hash}'`), "'strict-dynamic'", "'self'", 'https:', "'unsafe-inline'"]
+}
+
 /** A fresh nonce per response: 16 random bytes, base64 (CSP's nonce-source grammar). */
 export function newNonce(): string {
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
 }
 
 const NONCE = /^[A-Za-z0-9+/]{16,}={0,2}$/
+const SHA256 = /^[A-Za-z0-9+/]{43}=$/
+
+/** Sources this site adds to the base policy, for the Worker's responses and the prerendered pages alike. */
+export const SITE_CSP: Csp = {
+  // Cloudflare Web Analytics beacon (src/components/VisitorMetrics.tsx). The script itself is trusted
+  // through its nonce (or 'strict-dynamic' on prerendered pages); the host stays for browsers too old for nonces.
+  'script-src': ['https://static.cloudflareinsights.com'],
+  'connect-src': [
+    'https://cloudflareinsights.com',
+    // AdSense and Google's consent message call many Google ad domains that Google doesn't list
+    // (other sites allow the same). Scripts still need the nonce: AdSlot's script is added by
+    // our own code and trusted through 'strict-dynamic', so script-src stays strict.
+    'https:',
+  ],
+  // Ads are images from many ad servers.
+  'img-src': ['https:'],
+  // Ads and Google's consent message bring their own styles and, for the message, Google Fonts.
+  'style-src': ['https:'],
+  'font-src': ['https:'],
+}
 
 /**
  * Merges extra sources into the base policy, e.g. `{ 'connect-src': ['https://api.example.com'] }`.
- * With a nonce, script-src is the strict policy (extra script-src hosts are kept for old browsers).
+ * With a nonce or hashes, script-src is the strict policy (extra script-src hosts are kept for old browsers).
  */
-export function securityHeaders(extra: Csp = {}, { nonce }: { nonce?: string } = {}): Record<string, string> {
+export function securityHeaders(extra: Csp = {}, { nonce, hashes }: { nonce?: string; hashes?: string[] } = {}): Record<string, string> {
   if (nonce !== undefined && !NONCE.test(nonce)) throw new Error('securityHeaders: the nonce must be base64 (newNonce())')
+  if (hashes?.some((hash) => !SHA256.test(hash))) throw new Error('securityHeaders: each hash must be a base64 sha256 digest')
+  if (nonce && hashes) throw new Error('securityHeaders: give a nonce or hashes, not both')
   const csp: Csp = { ...baseCsp }
   if (nonce) csp['script-src'] = nonceScriptSrc(nonce)
+  if (hashes) csp['script-src'] = hashScriptSrc(hashes)
   for (const [directive, sources] of Object.entries(extra)) csp[directive] = [...(csp[directive] ?? []), ...sources]
   const policy = Object.entries(csp)
     .map(([directive, sources]) => [directive, ...sources].join(' '))
@@ -73,5 +105,7 @@ export function securityHeaders(extra: Csp = {}, { nonce }: { nonce?: string } =
     // Features the site never uses are switched off.
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
     'Cross-Origin-Opener-Policy': 'same-origin',
+    // HTTPS only for a year, subdomains too (no preload: that list is hard to leave).
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   }
 }

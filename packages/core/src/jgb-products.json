@@ -130,6 +130,16 @@
       "category": "Podcasts",
       "icon": "https://jgb.solutions/assets/images/products/techtalk.png",
       "app": null
+    },
+    {
+      "id": "race",
+      "name": "Race",
+      "tagline": "Typing races with friends",
+      "url": "https://race.jgb.solutions/",
+      "kind": "game",
+      "category": "Games",
+      "icon": "https://jgb.solutions/assets/images/products/race.svg",
+      "app": null
     }
   ]
 }

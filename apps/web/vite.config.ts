@@ -4,6 +4,8 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import tailwindcss from '@tailwindcss/vite'
 import viteReact from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
+import { finishStatic, STATIC_PAGES } from './scripts/finish-static.ts'
+import { raceTexts } from './scripts/race-texts.ts'
 
 export default defineConfig({
   plugins: [
@@ -27,8 +29,15 @@ export default defineConfig({
         : undefined,
     }),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      // The pages that are the same for everyone are built once into HTML and served as static
+      // assets with no Worker run (cache rules and CSP hashes: scripts/finish-static.ts).
+      prerender: { enabled: true, crawlLinks: false, autoStaticPathsDiscovery: false, autoSubfolderIndex: false, failOnError: true },
+      pages: [...STATIC_PAGES, '/sitemap.xml'].map((path) => ({ path })),
+    }),
     viteReact(),
+    raceTexts(),
+    finishStatic(),
   ],
 
   resolve: {

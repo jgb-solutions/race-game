@@ -7,6 +7,7 @@ describe('securityHeaders', () => {
   it('blocks framing and content sniffing', () => {
     const headers = securityHeaders()
     expect(headers['X-Frame-Options']).toBe('DENY')
+    expect(headers['Strict-Transport-Security']).toBe('max-age=31536000; includeSubDomains')
     expect(headers['X-Content-Type-Options']).toBe('nosniff')
   })
 
@@ -34,5 +35,18 @@ describe('securityHeaders', () => {
   it('refuses a nonce that could break out of the header', () => {
     expect(() => securityHeaders({}, { nonce: "x' 'unsafe-eval" })).toThrow()
     expect(() => securityHeaders({}, { nonce: 'abc;script-src *' })).toThrow()
+  })
+
+  it('with hashes, scripts need one of them: no nonce, strict-dynamic, no eval', () => {
+    const hash = 'z+pgRjp84Gv7YsFhzziZb4wIAEwc0vjYRD+L5EhbbQ0='
+    const csp = securityHeaders({}, { hashes: [hash] })['Content-Security-Policy']
+    expect(scriptSrc(csp)).toBe(`'sha256-${hash}' 'strict-dynamic' 'self' https: 'unsafe-inline'`)
+    expect(csp).not.toContain('nonce-')
+    expect(csp).not.toContain('unsafe-eval')
+  })
+
+  it('refuses a malformed hash, and a nonce and hashes together', () => {
+    expect(() => securityHeaders({}, { hashes: ["x' 'unsafe-eval"] })).toThrow()
+    expect(() => securityHeaders({}, { nonce: newNonce(), hashes: ['z+pgRjp84Gv7YsFhzziZb4wIAEwc0vjYRD+L5EhbbQ0='] })).toThrow()
   })
 })

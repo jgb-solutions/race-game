@@ -43,8 +43,16 @@ export function loadNewBuild(): void {
 }
 
 export function reloadOnMissingBuildFile(): void {
+  // Leaving the page aborts its pending imports (Safari reports them as failed): not a new build.
+  let leaving = false
+  window.addEventListener('beforeunload', () => {
+    leaving = true
+  })
+  window.addEventListener('pageshow', () => {
+    leaving = false
+  })
   window.addEventListener('vite:preloadError', (event) => {
-    if (recentlyReloaded()) return
+    if (leaving || recentlyReloaded()) return
     event.preventDefault()
     setTimeout(() => {
       if (claimed > 0) claimed--

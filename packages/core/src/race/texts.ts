@@ -1,4 +1,5 @@
 import type { Locale } from '../locales'
+import { pickFrom } from './pick'
 
 /**
  * The passages people race on, per language. Each one is either our own writing (`source: null`)
@@ -205,9 +206,5 @@ export function textById(id: string): RaceText | undefined {
  * another, so "Race again" brings a new text.
  */
 export function pickText(locale: Locale, random: number, avoid?: string): RaceText {
-  const all = textsFor(locale)
-  const choices = all.length > 1 ? all.filter((text) => text.id !== avoid) : all
-  const picked = choices[Math.min(choices.length - 1, Math.floor(random * choices.length))]
-  if (!picked) throw new Error(`no race texts for ${locale}`)
-  return picked
+  return pickFrom(textsFor(locale), random, avoid)
 }

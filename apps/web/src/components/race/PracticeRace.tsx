@@ -10,6 +10,7 @@ import {
   placeOf,
   SAMPLE_MS,
 } from '@race/core/race/ghosts'
+import { pickFrom } from '@race/core/race/pick'
 import type { RaceText } from '@race/core/race/texts'
 import { accuracy, hasMistake, splitWords, startTyping, type TypingState, typeInput, wpm } from '@race/core/race/typing'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -41,7 +42,8 @@ const BOT_COLORS: Record<Bot['name'], string> = {
 
 /**
  * A practice race: you, the ghost of your best run (when there is one) and three bots. The text is
- * the loader's; "Race again" asks `nextText` for another. Typing state lives in React (the passage
+ * the loader's (or, on the prerendered page, one `pickAfterLoad` swaps in); "Race again" asks
+ * `nextText` for another. Typing state lives in React (the passage
  * and the input show it); the cars move in a requestAnimationFrame loop that writes their --p
  * straight to the DOM, so the 60 frames a second never re-render the page.
  */
@@ -50,15 +52,25 @@ export function PracticeRace({
   nextText,
   autoStart = false,
   onAutoStarted,
+  pickAfterLoad,
 }: {
   text: RaceText
   nextText: (avoid: string) => Promise<RaceText>
+  /**
+   * The prerendered page's passages: once hydrated, a random one that fits the box replaces the
+   * built-in one, and the input waits for it.
+   */
+  pickAfterLoad?: () => Promise<readonly RaceText[]>
   /** Start the countdown as soon as the page is ready (the player came from a "Start" link). */
   autoStart?: boolean
   onAutoStarted?: () => void
 }) {
   const { t, locale } = useI18n()
   const [current, setCurrent] = useState(text)
+  const sourceLine = (of: RaceText) =>
+    of.source ? t('practice.source', { title: of.source.title, author: of.source.author, year: of.source.year }) : t('practice.ownText')
+  const [picking, setPicking] = useState(pickAfterLoad !== undefined)
+  const passageBox = useRef<HTMLDivElement>(null)
   const words = useMemo(() => splitWords(current.text), [current])
   const totalChars = useMemo(() => words.reduce((sum, word) => sum + word.length, 0), [words])
 
@@ -271,7 +283,7 @@ export function PracticeRace({
   // mount that clears the light timers, start it again.
   const autoStarted = useRef(false)
   useEffect(() => {
-    if (!autoStart || !hydrated || autoStarted.current) return
+    if (!autoStart || !hydrated || picking || autoStarted.current) return
     autoStarted.current = true
     begin()
     onAutoStarted?.()
@@ -279,7 +291,43 @@ export function PracticeRace({
       autoStarted.current = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoStart, hydrated])
+  }, [autoStart, hydrated, picking])
+
+  // The prerendered page: swap the built-in passage for a random one with no layout shift. The box
+  // keeps its height (min-height), and only passages that fit in it are picked (each measured in a
+  // hidden copy of the box at its real width). Offline, the built-in passage stays.
+  useEffect(() => {
+    if (!pickAfterLoad) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const texts = await pickAfterLoad()
+        const box = passageBox.current
+        if (cancelled || !box) return
+        const height = box.offsetHeight
+        box.style.minHeight = `${height}px`
+        const fitting = texts.filter((candidate) => fits(box, [candidate.text, sourceLine(candidate)], height))
+        if (fitting.length > 0) setCurrent(pickFrom(fitting, Math.random()))
+      } catch {
+        // The passage file didn't load: race the built-in passage.
+      } finally {
+        if (!cancelled) setPicking(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // Once per mount: the parent passes a new function on each render, and sourceLine only formats.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // The reserved height is for the first swap only: a new passage or a resized window lets the box
+  // follow its text again.
+  useEffect(() => {
+    const release = () => passageBox.current?.style.removeProperty('min-height')
+    window.addEventListener('resize', release)
+    return () => window.removeEventListener('resize', release)
+  }, [])
 
   const onInput = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (phase !== 'racing') return
@@ -299,6 +347,7 @@ export function PracticeRace({
     if (!muted) unlockAudio()
     setLoading(true)
     try {
+      passageBox.current?.style.removeProperty('min-height')
       setCurrent(await nextText(current.id))
     } catch {
       // Offline or the server didn't answer: race the same passage again.
@@ -371,21 +420,19 @@ export function PracticeRace({
 
       {/* Always mounted, even on the results: "Race again" focuses the input inside its click. */}
       <section className="card p-5 sm:p-6 space-y-4" aria-label={t('practice.passageLabel')}>
-        <p className="passage" lang={current.locale}>
-          {words.map((word, i) => (
-            <Word
-              key={i}
-              word={word}
-              state={i < typing.wordIndex ? 'done' : i === typing.wordIndex ? 'current' : 'todo'}
-              input={typing.input}
-            />
-          ))}
-        </p>
-        <p className="text-xs text-muted">
-          {current.source
-            ? t('practice.source', { title: current.source.title, author: current.source.author, year: current.source.year })
-            : t('practice.ownText')}
-        </p>
+        <div ref={passageBox} className="space-y-4">
+          <p className="passage" lang={current.locale}>
+            {words.map((word, i) => (
+              <Word
+                key={i}
+                word={word}
+                state={i < typing.wordIndex ? 'done' : i === typing.wordIndex ? 'current' : 'todo'}
+                input={typing.input}
+              />
+            ))}
+          </p>
+          <p className="text-xs text-muted">{sourceLine(current)}</p>
+        </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <label htmlFor="race-input" className="sr-only">
             {t('practice.inputLabel')}
@@ -396,6 +443,7 @@ export function PracticeRace({
             className="input type-input flex-1"
             value={phase === 'racing' ? typing.input : ''}
             onChange={onInput}
+            disabled={picking}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && phase === 'idle') {
                 event.preventDefault()
@@ -420,7 +468,7 @@ export function PracticeRace({
             lang={current.locale}
           />
           {phase === 'idle' && (
-            <button type="button" className="btn btn-lg" onClick={begin}>
+            <button type="button" className="btn btn-lg" onClick={begin} disabled={picking}>
               <Icon name="flag" />
               {t('practice.start')}
             </button>
@@ -552,4 +600,21 @@ function Results({
       </div>
     </section>
   )
+}
+
+/**
+ * Whether these lines (the passage, then its source) fit in `box`'s height: measured in a hidden
+ * copy of the box at its width, as plain text (the typing marks never change a line's length).
+ */
+function fits(box: HTMLElement, lines: readonly string[], height: number): boolean {
+  const copy = box.cloneNode(true) as HTMLElement
+  copy.style.cssText = `position:absolute;visibility:hidden;width:${box.offsetWidth}px;min-height:0`
+  copy.setAttribute('aria-hidden', 'true')
+  Array.from(copy.children).forEach((line, i) => {
+    line.textContent = lines[i] ?? ''
+  })
+  box.parentElement?.appendChild(copy)
+  const fitsIn = copy.offsetHeight <= height
+  copy.remove()
+  return fitsIn
 }

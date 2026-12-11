@@ -1,7 +1,11 @@
 import { expect, open, test } from './fixtures'
 
-/** The passage on screen, as plain text: each word keeps its trailing space (typing.ts, splitWords). */
+/**
+ * The passage on screen, as plain text: each word keeps its trailing space (typing.ts, splitWords).
+ * Read once the input is enabled, after the prerendered page has swapped in its random passage.
+ */
 async function passageOf(page: import('@playwright/test').Page) {
+  await expect(page.getByLabel('Type the passage here')).toBeEnabled()
   return (await page.locator('.passage').textContent()) ?? ''
 }
 
@@ -127,7 +131,11 @@ for (const theme of ['paddock', 'night', 'arcade', 'sunny', 'purple', 'plum']) {
       }
       // Nothing reflowed: every word sits where it sat before the race.
       const after = await boxes()
-      expect(after.map((b) => [Math.round(b.x), Math.round(b.y)])).toEqual(before.map((b) => [Math.round(b.x), Math.round(b.y)]))
+      // Within a pixel: a word at x.5 can round either way between two layouts of the same line.
+      after.forEach((b, i) => {
+        expect(Math.abs(b.x - before[i]!.x), `word ${i} x`).toBeLessThan(1)
+        expect(Math.abs(b.y - before[i]!.y), `word ${i} y`).toBeLessThan(1)
+      })
     })
   }
 }

@@ -1,32 +1,13 @@
 import * as Sentry from '@sentry/cloudflare'
 import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
 import { scrubBreadcrumb, scrubEvent } from '@race/core/error-scrub'
-import { type Csp, newNonce, securityHeaders } from '../security-headers'
+import { newNonce, SITE_CSP, securityHeaders } from '../security-headers'
 import { errorTunnelSettings } from './server/error-tunnel'
 import { isPerPerson, PRIVATE_HEADERS } from './server/private-pages'
 import { roomSocket } from './server/room-socket'
 
 /** The live race rooms' Durable Object class: Cloudflare finds it among the main module's exports. */
 export { RaceRoom } from './server/race-room'
-
-/** Sources beyond security-headers.ts's base policy. */
-const EXTRA_CSP: Csp = {
-  // Cloudflare Web Analytics beacon (src/components/VisitorMetrics.tsx). The script itself is trusted
-  // through its nonce; the host stays for browsers too old for nonces.
-  'script-src': ['https://static.cloudflareinsights.com'],
-  'connect-src': [
-    'https://cloudflareinsights.com',
-    // AdSense and Google's consent message call many Google ad domains that Google doesn't list
-    // (other sites allow the same). Scripts still need the nonce: AdSlot's script is added by
-    // our own code and trusted through 'strict-dynamic', so script-src stays strict.
-    'https:',
-  ],
-  // Ads are images from many ad servers.
-  'img-src': ['https:'],
-  // Ads and Google's consent message bring their own styles and, for the message, Google Fonts.
-  'style-src': ['https:'],
-  'font-src': ['https:'],
-}
 
 /**
  * The default TanStack Start handler, plus the security headers in production builds. Per-person
@@ -42,7 +23,7 @@ const entry = createServerEntry({
     const nonce = newNonce()
     const response = await handler.fetch(request, { context: { nonce } })
     if (!import.meta.env.PROD) return response
-    const headers = securityHeaders(EXTRA_CSP, { nonce })
+    const headers = securityHeaders(SITE_CSP, { nonce })
     const secured = new Response(response.body, response)
     for (const [name, value] of Object.entries(headers)) {
       if (!secured.headers.has(name)) secured.headers.set(name, value)
