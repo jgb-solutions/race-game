@@ -4,6 +4,7 @@ name: CI
 # (README, AGENTS, CLAUDE), docs/, branding/, editor and agent settings, .gitignore. Content Markdown
 # under apps/ still runs it (the site builds from it).
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore: ['*.md', 'docs/**', 'branding/**', '.claude/**', '.vscode/**', '.gitignore', 'LICENSE']
