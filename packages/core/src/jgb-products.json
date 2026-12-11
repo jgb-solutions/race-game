@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": "jgb-tools",
+      "name": "Tools",
+      "tagline": "Free tools for everyday tasks",
+      "url": "https://tools.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Tools",
+      "icon": "https://jgb.solutions/assets/images/products/jgb-tools.svg",
+      "app": {
+        "scheme": "jgbtools",
+        "ios": "solutions.jgb.tools",
+        "android": "solutions.jgb.tools",
+        "appStore": null,
+        "googlePlay": null
+      }
+    },
+    {
+      "id": "cinetta",
+      "name": "Cinetta",
+      "tagline": "Where to watch any title",
+      "url": "https://cinetta.app/",
+      "kind": "web-app",
+      "category": "Entertainment",
+      "icon": "https://jgb.solutions/assets/images/products/cinetta.svg",
+      "app": {
+        "scheme": "cinetta",
+        "ios": "solutions.jgb.cinetta",
+        "android": "solutions.jgb.cinetta",
+        "appStore": null,
+        "googlePlay": null
+      }
+    },
+    {
+      "id": "musivo",
+      "name": "Musivo",
+      "tagline": "Any song, artist or album",
+      "url": "https://musivo.app/",
+      "kind": "web-app",
+      "category": "Entertainment",
+      "icon": "https://jgb.solutions/assets/images/products/musivo.svg",
+      "app": {
+        "scheme": "musivo",
+        "ios": "solutions.jgb.musivo",
+        "android": "solutions.jgb.musivo",
+        "appStore": null,
+        "googlePlay": null
+      }
+    },
+    {
+      "id": "on-air",
+      "name": "OnAir",
+      "tagline": "Live TV, radio and podcasts",
+      "url": "https://on-air.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Entertainment",
+      "icon": "https://jgb.solutions/assets/images/products/on-air.svg",
+      "app": {
+        "scheme": "onair",
+        "ios": "solutions.jgb.onair",
+        "android": "solutions.jgb.onair",
+        "appStore": null,
+        "googlePlay": "https://play.google.com/store/apps/details?id=solutions.jgb.onair"
+      }
+    },
+    {
+      "id": "street-brawl",
+      "name": "Dojo Rivals",
+      "tagline": "A free browser fighting game",
+      "url": "https://dojorivals.jgb.solutions/",
+      "kind": "game",
+      "category": "Games",
+      "icon": "https://jgb.solutions/assets/images/products/dojo-rivals.svg",
+      "app": null
+    },
+    {
+      "id": "domino-club",
+      "name": "Domino Club",
+      "tagline": "Live dominoes with friends",
+      "url": "https://domino.jgb.solutions/",
+      "kind": "game",
+      "category": "Games",
+      "icon": "https://jgb.solutions/assets/images/products/domino-club.svg",
+      "app": null
+    },
+    {
+      "id": "api-playground",
+      "name": "API Playground",
+      "tagline": "Explore and design APIs",
+      "url": "https://playground.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Tools",
+      "icon": "https://jgb.solutions/assets/images/products/api-playground.svg",
+      "app": null
+    },
+    {
+      "id": "emojiverse",
+      "name": "Emojiverse",
+      "tagline": "Every emoji, with its meaning",
+      "url": "https://emojiverse.jgb.solutions/",
+      "kind": "web-app",
+      "category": "Tools",
+      "icon": "https://jgb.solutions/assets/images/products/emojiverse.svg",
+      "app": null
+    },
+    {
+      "id": "top-facts",
+      "name": "Top Facts",
+      "tagline": "Top 10 lists from real data",
+      "url": "https://top-facts.jgb.solutions/",
+      "kind": "media",
+      "category": "Reference",
+      "icon": "https://jgb.solutions/assets/images/products/top-facts.svg",
+      "app": {
+        "scheme": "topfacts",
+        "ios": "solutions.jgb.topfacts",
+        "android": "solutions.jgb.topfacts",
+        "appStore": null,
+        "googlePlay": null
+      }
+    },
+    {
+      "id": "techtalk",
+      "name": "Tech Talk",
+      "tagline": "Haitian Creole tech podcast",
+      "url": "https://techtalk.jgb.solutions/",
+      "kind": "media",
+      "category": "Podcasts",
+      "icon": "https://jgb.solutions/assets/images/products/techtalk.png",
+      "app": null
+    }
+  ]
+}

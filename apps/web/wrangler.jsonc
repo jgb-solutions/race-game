@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "race",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Our server entry: security headers and Sentry around the TanStack Start handler.
+  "main": "./src/server.ts",
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  // This version's id, for /api/health's detail (src/server/health/platform.ts).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // The site's own hostname: a Worker custom domain (it makes its own DNS record on deploy).
+  "routes": [{ "pattern": "race.jgb.solutions", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "race",
+      // Created 2026-12-09 (Cloudflare account "JGB Solutions"). Local development doesn't need it.
+      "database_id": "4fccbc60-3861-4559-847a-2734d7f62f85",
+      "migrations_dir": "drizzle",
+    },
+  ],
+  // Live race rooms (src/server/race-room.ts): one Durable Object per room, SQLite-backed as Cloudflare
+  // requires for new classes. Kept in "migrations" rather than "exports": Workers Builds previews run
+  // `wrangler versions upload`, which refuses configs with "exports".
+  "durable_objects": { "bindings": [{ "name": "RACE_ROOM", "class_name": "RaceRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RaceRoom"] }],
+  // Room creation per visitor (src/server/client-key.ts): 10 rooms a minute, keyed by a hash of the IP
+  // that is never stored. Cloudflare keeps the counters in memory; periods are 10 or 60 seconds.
+  // Joining a room (src/server/room-socket.ts): 30 socket opens a minute per visitor, same key.
+  "ratelimits": [
+    { "name": "ROOM_CREATE_LIMIT", "namespace_id": "1201", "simple": { "limit": 10, "period": 60 } },
+    { "name": "ROOM_JOIN_LIMIT", "namespace_id": "1202", "simple": { "limit": 30, "period": 60 } },
+  ],
+}

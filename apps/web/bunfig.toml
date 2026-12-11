@@ -1,0 +1,10 @@
+# Tools run on Bun, even those written for Node (ESLint, drizzle-kit, Vite, Playwright): Bun answers for
+# `node` in this folder, for commands typed here and the processes they spawn. The root's workspace runner
+# doesn't read this file, so package.json scripts also start their tools with `bun --bun`. Not at the root
+# (see its bunfig.toml).
+[run]
+bun = true
+
+[test]
+# Playwright's specs run with `bun run test:e2e`, not `bun test`.
+pathIgnorePatterns = ["e2e/**", "node_modules/**"]

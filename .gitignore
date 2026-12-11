@@ -1,0 +1,36 @@
+# dependencies
+node_modules
+
+# build output
+.output
+.nitro
+.tanstack
+.wrangler
+dist
+tsconfig.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# credentials
+*.pem
+
+# misc
+.DS_Store
+*.log
+
+# local dev databases
+.pglite
+
+# Playwright
+test-results
+playwright-report
+blob-report
+
+# Expo (when apps/mobile is added)
+.expo
+.worktrees/

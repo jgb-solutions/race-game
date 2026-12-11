@@ -1,0 +1,12 @@
+{
+  "template": "starter",
+  "version": 2,
+  "stack": "TanStack-on-Cloudflare",
+  "deploy": null,
+  "db": "sqlite",
+  "auth": null,
+  "mobile": false,
+  "worker": false,
+  "templateCommit": "8c41e13",
+  "created": "2026-12-08"
+}

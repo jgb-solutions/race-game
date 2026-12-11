@@ -1,0 +1,1593 @@
+@import 'tailwindcss';
+/* Fredoka (rounded, for headings and race numbers) and Nunito (body): the type of our game family,
+   shared with Domino Club. Self-hosted, so the CSP stays 'self'. */
+@import '@fontsource-variable/fredoka/wght.css';
+@import '@fontsource-variable/nunito/wght.css';
+
+/* Race's colours: the joyful look of our game family (cream paper, deep-purple ink outlines, hard
+   offset shadows, candy colours), with Race's own racing red for the player and every main action.
+   These are the default theme, "Paddock". The other themes ([data-theme] below) only swap these
+   variables: no theme ships any JavaScript of its own. The passage pairs are checked for 7:1 (AAA)
+   in every theme by src/lib/themes.test.ts. */
+@theme {
+  --font-display: 'Fredoka Variable', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Racing red: white text on it is 4.9:1, and it is 4.6:1 as text on the cream page. */
+  --color-brand: #cf3320;
+  --color-brand-ink: #ffffff;
+  /* Brand red as small text: lighter in the dark themes, so it reads at 4.5:1. */
+  --color-brand-text: #cf3320;
+  /* The ink: dark text on bright fills (chips, lane names, icon tiles). Dark in every theme. */
+  --color-ink: #30234b;
+  /* Outlines and the hard offset shadows under cards and buttons. */
+  --color-edge: #30234b;
+  --color-shadow: #30234b;
+  --color-page: #fff9e9;
+  --color-surface: #fffef7;
+  /* A light tile for ink icons and pills on colour fills (mode cards, badges): light in every theme. */
+  --color-chip: #fffef7;
+  --color-field: #ffffff;
+  --color-text: #30234b;
+  --color-muted: #66587b;
+  /* A card on a card (sunny cream), and the hairlines between things. */
+  --color-raised: #fff1c4;
+  --color-line: rgb(48 35 75 / 0.18);
+  --color-sun: #ffd94b;
+  --color-focus: #ef4b8d;
+  /* Form errors and confirmations. */
+  --color-danger: #c62f1c;
+  --color-success: #1d7f45;
+  /* Three accents for sections and icon tiles: fills with ink text on top. */
+  --color-accent-1: #ffd94b;
+  --color-accent-2: #59cafa;
+  --color-accent-3: #ff8fc0;
+  /* The cars' paint: yours, the three bots' and the best-run ghost's. */
+  --color-car-you: #e8402b;
+  --color-car-rookie: #59cafa;
+  --color-car-cruiser: #ff8fc0;
+  --color-car-rocket: #ffb020;
+  --color-car-ghost: #d9ccf0;
+  /* The track: asphalt, its glow, the lane lines and the verge. */
+  --color-asphalt: #3b2d5e;
+  --color-asphalt-glow: rgb(118 81 232 / 0.45);
+  --color-lane-line: rgb(255 249 233 / 0.28);
+  --color-verge: #7bd88f;
+  /* The typing passage: a dark, high-contrast panel in every theme (all pairs 7:1 or more). */
+  --color-passage-bg: #221838;
+  --color-passage-text: #f6f1ff;
+  --color-passage-done: #8ef0b0;
+  --color-passage-current-bg: #ffd94b;
+  --color-passage-current-text: #221838;
+  --color-passage-wrong-bg: #a3101a;
+  --color-passage-wrong-text: #ffffff;
+  --color-passage-wrong-line: #ff7a85;
+  /* Kept for older class names: typed text outside the passage. */
+  --color-typed: #1d7f45;
+}
+
+/* Paddock, the default, as a block too: a swatch inside another theme shows its real colours. */
+[data-theme='paddock'] {
+  color-scheme: light;
+  --color-brand: #cf3320;
+  --color-brand-text: #cf3320;
+  --color-ink: #30234b;
+  --color-edge: #30234b;
+  --color-shadow: #30234b;
+  --color-page: #fff9e9;
+  --color-surface: #fffef7;
+  --color-chip: #fffef7;
+  --color-field: #ffffff;
+  --color-text: #30234b;
+  --color-muted: #66587b;
+  --color-raised: #fff1c4;
+  --color-line: rgb(48 35 75 / 0.18);
+  --color-sun: #ffd94b;
+  --color-focus: #ef4b8d;
+  --color-danger: #c62f1c;
+  --color-success: #1d7f45;
+  --color-accent-1: #ffd94b;
+  --color-accent-2: #59cafa;
+  --color-accent-3: #ff8fc0;
+  --color-car-you: #e8402b;
+  --color-car-rookie: #59cafa;
+  --color-car-cruiser: #ff8fc0;
+  --color-car-rocket: #ffb020;
+  --color-car-ghost: #d9ccf0;
+  --color-asphalt: #3b2d5e;
+  --color-asphalt-glow: rgb(118 81 232 / 0.45);
+  --color-lane-line: rgb(255 249 233 / 0.28);
+  --color-verge: #7bd88f;
+  --color-passage-bg: #221838;
+  --color-passage-text: #f6f1ff;
+  --color-passage-done: #8ef0b0;
+  --color-passage-current-bg: #ffd94b;
+  --color-passage-current-text: #221838;
+  --color-typed: #1d7f45;
+}
+
+/* Night track: the deep blue night race, with glowing cars. */
+[data-theme='night'] {
+  color-scheme: dark;
+  --color-brand-text: #ff6b57;
+  --color-edge: #6b7aaa;
+  --color-shadow: #000000;
+  --color-page: #0b1020;
+  --color-surface: #151c33;
+  --color-chip: #eef2ff;
+  --color-field: #0b1020;
+  --color-text: #f1f3ff;
+  --color-muted: #aab3d1;
+  --color-raised: #1f2846;
+  --color-line: rgb(241 243 255 / 0.14);
+  --color-focus: #ffd94b;
+  --color-danger: #ff6b5a;
+  --color-success: #5fdc95;
+  --color-car-you: #ff4b36;
+  --color-car-rookie: #4cc9f0;
+  --color-car-cruiser: #f773b5;
+  --color-car-rocket: #ffb703;
+  --color-car-ghost: #c9c3ff;
+  --color-asphalt: #1a2036;
+  --color-asphalt-glow: rgb(76 201 240 / 0.22);
+  --color-lane-line: rgb(255 255 255 / 0.22);
+  --color-verge: #2c6e49;
+  --color-passage-bg: #05070f;
+  --color-passage-text: #f1f3ff;
+  --color-passage-done: #6fe3a0;
+  --color-passage-current-bg: #ffd94b;
+  --color-passage-current-text: #05070f;
+  --color-typed: #5fdc95;
+}
+
+/* Neon arcade: violet night, cyan outlines, magenta shadows. */
+[data-theme='arcade'] {
+  color-scheme: dark;
+  --color-brand: #e0115f;
+  --color-brand-text: #ff4d8d;
+  --color-edge: #2ef2ff;
+  --color-shadow: #ff2fb3;
+  --color-page: #12062a;
+  --color-surface: #1d0b3d;
+  --color-chip: #f3eaff;
+  --color-field: #0e0420;
+  --color-text: #fbf5ff;
+  --color-muted: #cbb8ec;
+  --color-raised: #2a1156;
+  --color-line: rgb(46 242 255 / 0.25);
+  --color-sun: #fff03a;
+  --color-focus: #2ef2ff;
+  --color-danger: #ff5c7a;
+  --color-success: #5dffb1;
+  --color-accent-1: #fff03a;
+  --color-accent-2: #2ef2ff;
+  --color-accent-3: #ff7ad9;
+  --color-car-you: #ff3b6b;
+  --color-car-rookie: #2ef2ff;
+  --color-car-cruiser: #ff7ad9;
+  --color-car-rocket: #fff03a;
+  --color-car-ghost: #b8a6ff;
+  --color-asphalt: #0d0420;
+  --color-asphalt-glow: rgb(255 47 179 / 0.3);
+  --color-lane-line: rgb(46 242 255 / 0.4);
+  --color-verge: #ff2fb3;
+  --color-passage-bg: #07020f;
+  --color-passage-text: #f7efff;
+  --color-passage-done: #5dffb1;
+  --color-passage-current-bg: #2ef2ff;
+  --color-passage-current-text: #07020f;
+  --color-typed: #5dffb1;
+}
+
+/* Sunny: a bright daytime track under a candy sky. */
+[data-theme='sunny'] {
+  --color-brand: #c8235f;
+  --color-brand-text: #c8235f;
+  --color-ink: #1c2a4a;
+  --color-edge: #1c2a4a;
+  --color-shadow: #1c2a4a;
+  --color-page: #e4f5ff;
+  --color-surface: #ffffff;
+  --color-chip: #ffffff;
+  --color-field: #ffffff;
+  --color-text: #1c2a4a;
+  --color-muted: #4a5875;
+  --color-raised: #fff3b0;
+  --color-line: rgb(28 42 74 / 0.16);
+  --color-sun: #ffd23f;
+  --color-focus: #c8235f;
+  --color-accent-1: #ffd23f;
+  --color-accent-2: #7fd3ff;
+  --color-accent-3: #ffa8d2;
+  --color-car-you: #f03e3e;
+  --color-car-rookie: #3fa7ff;
+  --color-car-cruiser: #ff7eb6;
+  --color-car-rocket: #ff9f1c;
+  --color-car-ghost: #e2d8ff;
+  --color-asphalt: #283050;
+  --color-asphalt-glow: rgb(255 210 63 / 0.35);
+  --color-lane-line: rgb(255 255 255 / 0.5);
+  --color-verge: #5cc96b;
+  --color-passage-bg: #14213d;
+  --color-passage-text: #ffffff;
+  --color-passage-done: #9af5bd;
+  --color-passage-current-bg: #ffd23f;
+  --color-passage-current-text: #14213d;
+}
+
+/* Purple dusk: lavender paper and plum ink, racing under a violet evening sky. */
+[data-theme='purple'] {
+  color-scheme: light;
+  --color-brand: #6a1fc9;
+  --color-brand-text: #6a1fc9;
+  --color-ink: #2a1145;
+  --color-edge: #2a1145;
+  --color-shadow: #2a1145;
+  --color-page: #f1e8ff;
+  --color-surface: #fcf9ff;
+  --color-chip: #fcf9ff;
+  --color-field: #ffffff;
+  --color-text: #2a1145;
+  --color-muted: #5f4a7d;
+  --color-raised: #e6d6ff;
+  --color-line: rgb(42 17 69 / 0.16);
+  --color-sun: #ffc94d;
+  --color-focus: #d9348a;
+  --color-danger: #c0262f;
+  --color-success: #1d7f45;
+  --color-accent-1: #c9a7ff;
+  --color-accent-2: #ffc94d;
+  --color-accent-3: #ff9fcf;
+  --color-car-you: #ff5a3c;
+  --color-car-rookie: #8fd3ff;
+  --color-car-cruiser: #ff9fcf;
+  --color-car-rocket: #ffc94d;
+  --color-car-ghost: #d8c6ff;
+  --color-asphalt: #3c2066;
+  --color-asphalt-glow: rgb(201 167 255 / 0.4);
+  --color-lane-line: rgb(241 232 255 / 0.3);
+  --color-verge: #9b6bff;
+  --color-passage-bg: #1e0b36;
+  --color-passage-text: #f6efff;
+  --color-passage-done: #9af0c0;
+  --color-passage-current-bg: #ffc94d;
+  --color-passage-current-text: #1e0b36;
+}
+
+/* Midnight plum: Purple dusk after dark. Aubergine black, lavender type, violet and magenta lights. */
+[data-theme='plum'] {
+  color-scheme: dark;
+  --color-brand: #c026d3;
+  --color-brand-text: #e879f9;
+  --color-edge: #8a68b8;
+  --color-shadow: #000000;
+  --color-page: #140a1f;
+  --color-surface: #1f1230;
+  --color-chip: #f3ecff;
+  --color-field: #100819;
+  --color-text: #efe6ff;
+  --color-muted: #bba9d6;
+  --color-raised: #2c1a44;
+  --color-line: rgb(239 230 255 / 0.14);
+  --color-sun: #ffc94d;
+  --color-focus: #f472d0;
+  --color-danger: #ff6b7d;
+  --color-success: #6fe3a0;
+  --color-accent-1: #b18cff;
+  --color-accent-2: #f472d0;
+  --color-accent-3: #ffc94d;
+  --color-car-you: #ff5a3c;
+  --color-car-rookie: #8fd3ff;
+  --color-car-cruiser: #f472d0;
+  --color-car-rocket: #ffc94d;
+  --color-car-ghost: #c9b3ff;
+  --color-asphalt: #1b0f2b;
+  --color-asphalt-glow: rgb(192 38 211 / 0.28);
+  --color-lane-line: rgb(239 230 255 / 0.22);
+  --color-verge: #7c3aed;
+  --color-passage-bg: #0b0512;
+  --color-passage-text: #f3ecff;
+  --color-passage-done: #8ef0b8;
+  --color-passage-current-bg: #e0b3ff;
+  --color-passage-current-text: #0b0512;
+  --color-typed: #8ef0b8;
+}
+
+@layer base {
+  /* Everything clickable shows a pointer (Tailwind v4's preflight resets buttons to the default arrow). */
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Short lines on phones, and no orphan words where text must wrap (on mobile, aim for
+     one-line texts, or evenly distributed text when it makes sense). Headings, labels,
+     buttons, badges and short notes balance their lines; paragraphs avoid a lone last word. */
+  h1,
+  h2,
+  h3,
+  h4,
+  legend,
+  label,
+  button,
+  th,
+  figcaption,
+  [role='status'],
+  [role='alert'],
+  .btn,
+  .badge {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  td,
+  blockquote {
+    text-wrap: pretty;
+  }
+  /* Short hints and notes (status lines, banner subtitles, small print under a field) balance too:
+     "pretty" is for real paragraphs. Later and more specific than the rule above, so it wins. */
+  [role='status'] *,
+  [role='alert'] *,
+  small,
+  p.text-sm,
+  p.text-xs {
+    text-wrap: balance;
+  }
+
+  html {
+    color-scheme: light;
+    transition: background-color 200ms;
+  }
+
+  html,
+  body {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-weight: 600;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* Keyboard-only focus ring. */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+/* Our own small control classes (no component library). Add shared styles here. */
+@layer components {
+  /* Chunky buttons: an ink outline and a hard shadow that the button lifts off and presses into. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    font-weight: 900;
+    background-color: var(--color-brand);
+    color: var(--color-brand-ink);
+    box-shadow: 3px 4px 0 var(--color-shadow);
+    transition:
+      transform 160ms,
+      box-shadow 160ms;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 4px 6px 0 var(--color-shadow);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 1px 2px 0 var(--color-shadow);
+  }
+  /* Disabled: not a faded brand fill (white on faded red was 2.6:1) but quiet, readable text on the
+     field colour, with a dashed edge and no shadow (muted on field is 4.5:1+ in every theme,
+     src/lib/themes.test.ts). */
+  .btn:disabled {
+    background-color: var(--color-field);
+    color: var(--color-muted);
+    border-style: dashed;
+    border-color: var(--color-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  /* The second choice beside a .btn ("Back home" next to "Try again"). */
+  .btn-secondary {
+    background-color: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  /* A card: cream paper, ink outline, hard shadow. */
+  .card {
+    border: 2px solid var(--color-edge);
+    border-radius: 1.125rem;
+    background-color: var(--color-surface);
+    box-shadow: 4px 5px 0 var(--color-shadow);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 2px solid var(--color-edge);
+    background-color: var(--color-field);
+    padding: 0.625rem 0.875rem;
+    color: var(--color-text);
+  }
+  .input::placeholder {
+    color: var(--color-muted);
+  }
+
+  /* Share buttons (src/components/ShareButtons.tsx). */
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .share-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .share-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  /* Narrower than all eight on one line (8 × 2.75rem + 7 gaps = 25.5rem, with the phone's share sheet): an even 4 + 4 (or 4 + 3) grid
+     instead of a lone button on the last line. */
+  .share {
+    container-type: inline-size;
+  }
+  @container (max-width: 25.4rem) {
+    .share-list {
+      display: grid;
+      grid-template-columns: repeat(4, 2.75rem);
+    }
+  }
+  .share-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-edge);
+    background-color: var(--color-surface);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+    color: var(--color-text);
+    transition:
+      border-color 150ms,
+      color 150ms,
+      transform 150ms;
+  }
+  .share-btn:hover {
+    transform: translateY(-2px);
+  }
+  /* A network's button, filled with its own colour (--share-brand, set per button). */
+  .share-btn-brand {
+    background: var(--share-brand);
+    color: white;
+  }
+  .share-btn-brand:hover {
+    color: white;
+  }
+  .share-copied {
+    font-size: 0.875rem;
+    color: var(--color-brand-text);
+  }
+
+  /* The 404 page (src/components/PageMessage.tsx): "404" whose zero is a compass that can't find north.
+     A placeholder: draw each site's own idea here instead (CSS only, docs/LESSONS.md, "404 pages"). */
+  .nf-404 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.06em;
+    margin-bottom: 1.5rem;
+    color: var(--color-brand);
+    font-size: clamp(5rem, 26vw, 9rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  /* The compass: a ring, its pin, and the needle (red end north) swinging about. */
+  .nf-404 i {
+    position: relative;
+    width: 0.8em;
+    height: 0.8em;
+    border: 0.075em solid currentColor;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-text) 0 7%, transparent 8%);
+  }
+  .nf-404 i::before {
+    content: '';
+    position: absolute;
+    inset: 10% 40%;
+    background: linear-gradient(var(--color-danger) 50%, var(--color-text) 50%);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    rotate: 35deg;
+    animation: nf-seek 5s ease-in-out infinite;
+  }
+  @keyframes nf-seek {
+    0%,
+    100% {
+      rotate: -50deg;
+    }
+    30% {
+      rotate: 70deg;
+    }
+    50% {
+      rotate: 15deg;
+    }
+    70% {
+      rotate: 50deg;
+    }
+    85% {
+      rotate: 25deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-404 i::before {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /* Sideways lists (src/components/ScrollRow.tsx): no scrollbar, but still scrollable and snapping. */
+  .scroll-row {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Room for a focused card's 2 px ring and 2 px offset, which the scrolling box would clip. */
+    margin: -4px;
+    padding: 4px;
+    scroll-padding-inline: 4px;
+  }
+  /* The side that has more fades out (data-fade, set by ScrollRow), so a cut card reads as "more
+     this way", not as a layout fault. No fade once the row reaches that end. */
+  .scroll-row[data-fade='end'] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-row[data-fade='start'] {
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-row[data-fade='both'] {
+    mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-row > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  /* The whole card is one link (src/components/LinkCard.tsx): the heading's link covers the card. */
+  .link-card {
+    position: relative;
+  }
+  .link-card :is(h2, h3, h4) a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  /* Other controls inside the card stay clickable above the covering link. */
+  .link-card :is(button, input, select, textarea, a:not(:is(h2, h3, h4) a)) {
+    position: relative;
+    z-index: 2;
+  }
+  .link-card:has(:is(h2, h3, h4) a:focus-visible) {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .link-card :is(h2, h3, h4) a:focus-visible {
+    outline: none;
+  }
+}
+
+/* The header's sections (src/components/Layout.tsx): the current one takes its accent colour. */
+@layer components {
+  .nav-link[aria-current='page'] {
+    color: var(--nav-color, var(--color-brand));
+    background-color: color-mix(in oklab, var(--nav-color, var(--color-brand)) 12%, transparent);
+  }
+  .nav-cell {
+    position: relative;
+  }
+  .nav-cell[aria-current='page'] {
+    color: var(--nav-color, var(--color-brand));
+  }
+  /* A 2 px bar in the section's colour under the current cell. */
+  .nav-cell[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset: auto 25% 0;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--nav-color, var(--color-brand));
+  }
+  .nav-dialog {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 32rem;
+    border-radius: 1rem 1rem 0 0;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-edge);
+  }
+  .nav-dialog::backdrop {
+    background-color: rgb(48 35 75 / 0.5);
+  }
+}
+
+/*
+ * The loading bar (src/components/NavigationProgress.tsx): fixed at the top, outside the layout flow
+ * (CLS stays 0), drawn with transforms only. It creeps toward 90% while a slow load runs, then
+ * completes to 100% and fades.
+ */
+@layer components {
+  .nav-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 70;
+    height: 3px;
+    pointer-events: none;
+  }
+  .nav-progress-bar {
+    height: 100%;
+    background-color: var(--color-brand);
+    box-shadow: none;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .nav-progress-bar[data-state='start'] {
+    transition: none;
+    transform: scaleX(0);
+  }
+  .nav-progress-bar[data-state='loading'] {
+    transition: transform 8s cubic-bezier(0.08, 0.7, 0.2, 1);
+    transform: scaleX(0.9);
+  }
+  .nav-progress-bar[data-state='done'] {
+    transition:
+      transform 200ms ease-out,
+      opacity 200ms ease-in 200ms;
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .light {
+      transition: none;
+    }
+
+    .nav-progress-bar,
+    .nav-progress-bar[data-state] {
+      transition: none;
+      transform: scaleX(1);
+      opacity: 0.8;
+    }
+    .nav-progress-bar[data-state='done'] {
+      opacity: 0;
+    }
+  }
+}
+
+/* The display face: condensed, heavy and a little forward-leaning, for headings and race numbers. */
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.02;
+  }
+  .btn-lg {
+    min-height: 3.25rem;
+    padding: 0.75rem 1.75rem;
+    font-size: 1.125rem;
+    border-radius: 0.875rem;
+    box-shadow: 4px 5px 0 var(--color-shadow);
+  }
+  .kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0 0.375em;
+    border-radius: 0.375rem;
+    border: 1.5px solid var(--color-edge);
+    border-bottom-width: 3px;
+    background: var(--color-surface);
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-muted);
+  }
+}
+
+/*
+ * The track (src/components/race/Track.tsx): one lane per car, a start line, a chequered finish.
+ * Each car's progress is the --p custom property (0 to 1), set every frame by the track's loop, and
+ * drawn with a transform only, so moving never re-lays out the page.
+ */
+@layer components {
+  .track {
+    position: relative;
+    border: 2px solid var(--color-edge);
+    border-radius: 1.125rem;
+    /* A verge stripe along the top and bottom, and a glow over the asphalt. */
+    background:
+      linear-gradient(var(--color-verge) 0 0.3125rem, transparent 0.3125rem calc(100% - 0.3125rem), var(--color-verge) 0),
+      radial-gradient(120% 140% at 50% -40%, var(--color-asphalt-glow), transparent 60%), var(--color-asphalt);
+    box-shadow: 5px 6px 0 var(--color-shadow);
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    overflow: hidden;
+  }
+  .lane {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    align-items: center;
+    height: 3rem;
+  }
+  /* Wider name pills where the track has room: racing names run to 20 characters. */
+  @media (min-width: 64rem) {
+    .lane {
+      grid-template-columns: 10rem 1fr;
+    }
+  }
+  .lane + .lane {
+    border-top: 2px dashed var(--color-lane-line);
+  }
+  .lane-name {
+    justify-self: start;
+    margin-inline: 0.625rem 0.375rem;
+    max-width: calc(100% - 1rem);
+    padding: 0.125rem 0.5rem;
+    border: 1.5px solid var(--color-edge);
+    border-radius: 999px;
+    background: var(--lane-color);
+    box-shadow: 1px 2px 0 rgb(0 0 0 / 0.35);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lane[data-you] .lane-name {
+    background: var(--color-brand);
+    color: var(--color-brand-ink);
+  }
+  /* The road a car drives on: the car's own width is taken off, so --p = 1 parks it on the line. */
+  .lane-road {
+    position: relative;
+    height: 100%;
+    container-type: inline-size;
+    border-left: 3px solid var(--color-lane-line);
+    margin-right: 3.25rem;
+  }
+  .finish {
+    position: absolute;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    /* Just past the end of the roads: the track's padding (0.75rem) plus the road's margin (3.25rem). */
+    right: 3.25rem;
+    width: 0.75rem;
+    background: repeating-conic-gradient(#fffef7 0 25%, var(--color-ink) 0 50%) 0 0 / 0.75rem 0.75rem;
+    border-radius: 2px;
+  }
+  .car {
+    --car-w: 3.5rem;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--car-w);
+    height: 1.53rem;
+    margin-top: -0.85rem;
+    color: var(--lane-color);
+    transform: translateX(calc(var(--p, 0) * (100cqw - var(--car-w))));
+    will-change: transform;
+  }
+  /* --v (0 to 1, set by the loop from the car's speed): the nose lifts and squats on a burst. */
+  .car svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 20% 85%;
+    rotate: calc(var(--v, 0) * -5deg);
+    scale: calc(1 + var(--v, 0) * 0.06) calc(1 - var(--v, 0) * 0.06);
+    filter: drop-shadow(1px 2px 0 rgb(0 0 0 / 0.45));
+  }
+  /* The wheels turn with the distance driven: about seven turns from start to finish. */
+  .car-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: calc(var(--p, 0) * 2520deg);
+  }
+  /* Speed lines behind a fast car, and exhaust puffs. */
+  .car::before {
+    content: '';
+    position: absolute;
+    top: 22%;
+    bottom: 30%;
+    right: 92%;
+    width: 2.75rem;
+    background:
+      linear-gradient(to right, transparent, color-mix(in oklab, var(--lane-color) 70%, transparent)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(to right, transparent, color-mix(in oklab, var(--lane-color) 55%, transparent)) 30% 50% / 70% 2px no-repeat,
+      linear-gradient(to right, transparent, color-mix(in oklab, var(--lane-color) 70%, transparent)) 0 100% / 100% 2px no-repeat;
+    opacity: calc(var(--v, 0) * 1.4);
+  }
+  .car::after {
+    content: '';
+    position: absolute;
+    left: -0.375rem;
+    top: 58%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.7);
+    box-shadow:
+      -0.5rem -0.15rem 0 -0.05rem rgb(255 255 255 / 0.45),
+      -0.95rem 0.1rem 0 -0.12rem rgb(255 255 255 / 0.25);
+    opacity: calc(var(--v, 0) * 1.6);
+    animation: puff 260ms linear infinite;
+  }
+  @keyframes puff {
+    to {
+      translate: -0.4rem -0.1rem;
+      scale: 1.3;
+    }
+  }
+  .car[data-ghost] {
+    opacity: 0.55;
+  }
+  .lane[data-you] {
+    background: linear-gradient(to right, rgb(255 217 75 / 0.16), transparent 70%);
+  }
+  .lane-place {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    translate: 0 -50%;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1rem;
+    color: #fffef7;
+  }
+  @media (max-width: 40rem) {
+    /* Wide enough for the longest name pill ("BEST RUN", "CRUISER") at 12 px: names are never cut. */
+    .lane {
+      grid-template-columns: 6rem 1fr;
+      height: 2.625rem;
+    }
+    .lane-name {
+      margin-inline: 0.375rem 0.25rem;
+      max-width: calc(100% - 0.625rem);
+      padding-inline: 0.375rem;
+      letter-spacing: 0;
+    }
+    .car {
+      --car-w: 2.875rem;
+      height: 1.26rem;
+      margin-top: -0.7rem;
+    }
+  }
+
+  /* The start lights: three reds come on one by one, then all turn green. */
+  .lights {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 1rem;
+    background: var(--color-ink);
+    box-shadow: 4px 5px 0 rgb(0 0 0 / 0.35);
+  }
+  .light {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #5a4a7d;
+    transition:
+      background-color 120ms,
+      box-shadow 120ms;
+  }
+  .light[data-on='red'] {
+    background: #ff4b36;
+    box-shadow: 0 0 18px rgb(255 75 54 / 0.8);
+  }
+  .light[data-on='green'] {
+    background: #3ee07a;
+    box-shadow: 0 0 18px rgb(62 224 122 / 0.8);
+  }
+
+  /* The lobby waiting for a second racer: a softly pulsing dot beside the hint (still with reduced motion). */
+  .waiting-friend {
+    padding: 0.75rem 1rem;
+    border: 2px dashed var(--color-edge);
+    border-radius: 0.875rem;
+  }
+  .waiting-dot {
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    animation: waiting-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes waiting-pulse {
+    50% {
+      opacity: 0.3;
+      transform: scale(0.7);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .waiting-dot {
+      animation: none;
+    }
+  }
+  /* Someone watching a race they joined late: a banner in the brand colour's edge. */
+  .spectator-banner {
+    border-left: 6px solid var(--color-brand);
+  }
+
+  /* The countdown over the track: a big "3", "2", "1" above the lights, then "Go!" in green. Each
+     number pops in (none with reduced motion: the number still changes). Fixed colours with a dark
+     outline, so it reads on the track in every theme. */
+  .start-lights {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .start-lights .count {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 12vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    color: #ffe14d;
+    -webkit-text-stroke: 3px #160b24;
+    paint-order: stroke fill;
+    text-shadow: 4px 5px 0 rgb(0 0 0 / 0.35);
+    font-variant-numeric: tabular-nums;
+    animation: count-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  /* A short track (two lanes) has no room for the number above the lights: they sit side by side. */
+  .track-overlay {
+    container-type: size;
+  }
+  @container (max-height: 11rem) {
+    .start-lights {
+      flex-direction: row;
+      gap: 1rem;
+    }
+    .start-lights .count {
+      font-size: 4rem;
+    }
+    .start-lights .lights {
+      padding: 0.5rem 0.875rem;
+    }
+    .start-lights .light {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+  .start-lights .count[data-go] {
+    color: #3ee07a;
+  }
+  @keyframes count-pop {
+    from {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .start-lights .count {
+      animation: none;
+    }
+  }
+
+  /* The passage: a dark, high-contrast panel in every theme. Typed words turn green, the current word
+     is a bold sun-yellow block, a mistake turns red with a wavy line (every pair 7:1, AAA). */
+  .passage {
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 1rem;
+    background: var(--color-passage-bg);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.06);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.85;
+    color: var(--color-passage-text);
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 40rem) {
+    .passage {
+      padding: 0.75rem 0.875rem;
+      font-size: 1.125rem;
+      line-height: 1.75;
+    }
+  }
+  .passage .done,
+  .passage .ok {
+    color: var(--color-passage-done);
+  }
+  /* The word being typed: a soft tint and a bar under its letters, never a box that covers or pushes the
+     next word. Same weight, no padding or margin, and the trailing space stays outside the mark
+     (Word), so nothing reflows and the line never jumps when a word becomes current. */
+  .passage .current {
+    border-radius: 0.2em;
+    background: color-mix(in srgb, var(--color-passage-current-bg) 22%, transparent);
+    box-shadow: inset 0 -0.16em 0 var(--color-passage-current-bg);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* The next letter to type: a caret on its left edge (a shadow, so it takes no room). */
+  .passage .next {
+    box-shadow: inset 2px 0 0 var(--color-passage-current-bg);
+  }
+  .passage .wrong {
+    color: var(--color-passage-wrong-text);
+    background: var(--color-passage-wrong-bg);
+    border-radius: 3px;
+    text-decoration: underline wavy var(--color-passage-wrong-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .type-input {
+    font-size: 1.25rem;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--color-shadow);
+  }
+  .type-input:focus {
+    /* Transparent, not none: forced-colors mode drops the shadow but still draws this outline. */
+    outline: 3px solid transparent;
+    box-shadow:
+      3px 3px 0 var(--color-shadow),
+      0 0 0 5px var(--color-sun);
+  }
+  .type-input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+    box-shadow:
+      3px 3px 0 var(--color-shadow),
+      0 0 0 5px rgb(198 47 28 / 0.3);
+    animation: shake 220ms;
+  }
+  @keyframes shake {
+    25% {
+      translate: -4px 0;
+    }
+    75% {
+      translate: 4px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .type-input[aria-invalid='true'] {
+      animation: none;
+    }
+    .car {
+      will-change: auto;
+    }
+    .car svg {
+      rotate: none;
+      scale: none;
+    }
+    .car::after {
+      animation: none;
+    }
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 2.5rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 2px 3px 0 var(--color-shadow);
+    transition:
+      transform 160ms,
+      background-color 160ms;
+  }
+  .icon-btn:hover {
+    background-color: var(--color-raised);
+    transform: translateY(-2px);
+  }
+
+  /* The look picker (src/components/ThemePicker.tsx): a popover under the header's right edge. */
+  .theme-picker {
+    position: fixed;
+    inset: 4.5rem 1rem auto auto;
+    width: min(22rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 5.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 1rem;
+    color: var(--color-text);
+  }
+  .theme-picker::backdrop {
+    background: rgb(0 0 0 / 0.15);
+  }
+  .theme-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    width: 100%;
+    padding: 0.375rem;
+    border: 2px solid transparent;
+    border-radius: 0.875rem;
+    font-weight: 800;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+  .theme-option:hover {
+    background: var(--color-raised);
+  }
+  .theme-option[aria-pressed='true'] {
+    border-color: var(--color-edge);
+    background: var(--color-raised);
+  }
+  .theme-option[aria-pressed='true'] .theme-option-name::after {
+    content: ' ✓';
+  }
+  .theme-swatch {
+    display: block;
+    overflow: hidden;
+    border: 2px solid var(--color-edge);
+    border-radius: 0.625rem;
+    background: var(--color-page);
+    box-shadow: 2px 3px 0 var(--color-shadow);
+  }
+  .theme-swatch-track {
+    display: block;
+    height: 2.25rem;
+    padding: 0.4rem 0.5rem;
+    background:
+      linear-gradient(var(--color-verge) 0 0.25rem, transparent 0.25rem calc(100% - 0.25rem), var(--color-verge) 0), var(--color-asphalt);
+  }
+  .theme-swatch-car {
+    display: block;
+    width: 3.25rem;
+    height: 1.4rem;
+    margin-left: auto;
+    color: var(--color-car-you);
+  }
+  .theme-swatch-car svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .theme-swatch-text {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-passage-bg);
+    color: var(--color-passage-text);
+    font-weight: 800;
+    font-size: 0.875rem;
+  }
+  .theme-swatch-text .done {
+    color: var(--color-passage-done);
+  }
+  .theme-swatch-text .current {
+    padding-inline: 0.15em;
+    border-radius: 0.25em;
+    background: var(--color-passage-current-bg);
+    color: var(--color-passage-current-text);
+  }
+}
+
+/*
+ * The home page's race (routes/{-$locale}/index.tsx): the hero's track runs a race on a loop in CSS
+ * alone. --p is registered so it can be animated; each lane has its own finish time, and you win
+ * after passing Rocket. The button pauses it (moving content can be paused); with reduced motion the
+ * cars stand still, mid-race.
+ */
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer components {
+  .hero-race {
+    --race-cycle: 9s;
+  }
+  .hero-race .car {
+    animation: var(--race-cycle) linear infinite;
+  }
+  .hero-race .lane:nth-child(1) .car {
+    animation-name: hero-drive-you;
+  }
+  .hero-race .lane:nth-child(2) .car {
+    animation-name: hero-drive-ghost;
+  }
+  .hero-race .lane:nth-child(3) .car {
+    animation-name: hero-drive-rookie;
+  }
+  .hero-race .lane:nth-child(4) .car {
+    animation-name: hero-drive-cruiser;
+  }
+  .hero-race .lane:nth-child(5) .car {
+    animation-name: hero-drive-rocket;
+  }
+  /* Between races the cars fade out at the line and back in on the grid. */
+  .hero-race .lane-road {
+    animation: hero-reset var(--race-cycle) linear infinite;
+  }
+  .hero-race[data-paused] .car,
+  .hero-race[data-paused] .lane-road {
+    animation-play-state: paused;
+  }
+  .hero-race-toggle {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.625rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 999px;
+    background: var(--color-chip);
+    color: var(--color-ink);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+    cursor: pointer;
+  }
+  .hero-race-toggle:hover {
+    background: var(--color-sun);
+  }
+
+  /* A mode to pick on the home page: a block of one car colour, outlined like the cars. */
+  .mode-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 1.5rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 1.375rem;
+    background: var(--mode);
+    color: var(--color-ink);
+    /* The card is a light fill in every theme: anything inside reads the light surface and dark ink. */
+    --color-surface: var(--color-chip);
+    --color-text: var(--color-ink);
+    box-shadow: 4px 5px 0 var(--color-shadow);
+  }
+  .mode-card .btn {
+    margin-top: 0.25rem;
+  }
+  /* Features still being built: dashed like the "Coming soon" badge, so they never read as live. */
+  .next-card {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 2px dashed var(--color-edge);
+    border-radius: 1rem;
+  }
+  .soon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    padding: 0.375rem 1rem;
+    border: 2px dashed var(--color-edge);
+    border-radius: 999px;
+    background: var(--color-chip);
+    color: var(--color-ink);
+    font-weight: 800;
+  }
+
+  /* The questions: chunky outlined rows that open in place. */
+  .faq {
+    border: 2px solid var(--color-edge);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: 3px 3px 0 var(--color-shadow);
+  }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq[open] summary {
+    border-bottom: 2px dashed var(--color-line);
+  }
+  .faq-chevron {
+    flex-shrink: 0;
+    transition: rotate 0.15s ease;
+  }
+  .faq[open] .faq-chevron {
+    rotate: 90deg;
+  }
+  .faq p {
+    padding: 0.75rem 1rem 1rem;
+    color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-race .car,
+    .hero-race .lane-road {
+      animation: none;
+    }
+    .hero-race .lane:nth-child(1) .car {
+      --p: 0.78;
+    }
+    .hero-race .lane:nth-child(2) .car {
+      --p: 0.66;
+    }
+    .hero-race .lane:nth-child(3) .car {
+      --p: 0.34;
+    }
+    .hero-race .lane:nth-child(4) .car {
+      --p: 0.52;
+    }
+    .hero-race .lane:nth-child(5) .car {
+      --p: 0.7;
+    }
+    .hero-race-toggle {
+      display: none;
+    }
+    .faq-chevron {
+      transition: none;
+    }
+  }
+}
+
+/* Each lane's race: a few seconds on the grid, then off; Rocket leads early, you pass it and win. */
+@keyframes hero-drive-you {
+  0%,
+  8% {
+    --p: 0;
+  }
+  35% {
+    --p: 0.42;
+  }
+  62%,
+  100% {
+    --p: 1;
+  }
+}
+@keyframes hero-drive-ghost {
+  0%,
+  8% {
+    --p: 0;
+  }
+  35% {
+    --p: 0.4;
+  }
+  68%,
+  100% {
+    --p: 1;
+  }
+}
+@keyframes hero-drive-rookie {
+  0%,
+  8% {
+    --p: 0;
+  }
+  92%,
+  100% {
+    --p: 1;
+  }
+}
+@keyframes hero-drive-cruiser {
+  0%,
+  8% {
+    --p: 0;
+  }
+  40% {
+    --p: 0.36;
+  }
+  82%,
+  100% {
+    --p: 1;
+  }
+}
+@keyframes hero-drive-rocket {
+  0%,
+  8% {
+    --p: 0;
+  }
+  30% {
+    --p: 0.5;
+  }
+  72%,
+  100% {
+    --p: 1;
+  }
+}
+@keyframes hero-reset {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  94% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * The footer (components/Layout.tsx): a chequered finish line across the top, the JGB products on a
+ * card with a coloured tag per category, then the site's links and "A product of JGB Solutions" on a
+ * small plate. Every colour is a theme variable, so it follows the theme.
+ */
+@layer components {
+  .footer {
+    position: relative;
+    margin-top: 2.5rem;
+    border-top: 2px solid var(--color-edge);
+    background-color: var(--color-raised);
+  }
+  .footer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.875rem;
+    height: 0.875rem;
+    border-top: 2px solid var(--color-edge);
+    background: repeating-conic-gradient(var(--color-text) 0 25%, var(--color-page) 0 50%) 0 0 / 0.75rem 0.75rem;
+  }
+  .footer-tag {
+    display: inline-block;
+    border: 2px solid var(--color-edge);
+    border-radius: 999px;
+    padding: 0.125rem 0.75rem;
+    background-color: var(--tag);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    box-shadow: 2px 2px 0 var(--color-shadow);
+  }
+  .footer-product {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .footer-product:hover {
+    text-decoration-line: underline;
+  }
+  .footer-product-icon {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 0.5rem;
+    background-color: var(--color-raised);
+  }
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* "A product of": the JGB Solutions mark on a surface plate, readable in every theme. */
+  .footer-maker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    border: 2px solid var(--color-edge);
+    border-radius: 1rem;
+    padding: 0.625rem 1.125rem 0.875rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 3px 4px 0 var(--color-shadow);
+    transition:
+      transform 160ms,
+      box-shadow 160ms;
+  }
+  .footer-maker:hover {
+    transform: translateY(-2px);
+    box-shadow: 4px 6px 0 var(--color-shadow);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-maker {
+      transition: none;
+    }
+  }
+}
+
+/* The footer's languages as chunky chips, the current one filled like a .btn-secondary. Outside the
+   layers on purpose: LanguageSwitcher's own utility classes (inline-block, py-2) must give way here. */
+.footer-languages ul {
+  gap: 0.5rem;
+}
+.footer-languages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 2px solid var(--color-edge);
+  border-radius: 0.75rem;
+  padding: 0 0.875rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 2px 3px 0 var(--color-shadow);
+}
+.footer-languages a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.footer-languages a[aria-current='true'] {
+  background-color: var(--color-sun);
+  color: var(--color-ink);
+}
